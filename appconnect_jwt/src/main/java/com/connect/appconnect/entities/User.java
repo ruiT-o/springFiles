@@ -1,0 +1,151 @@
+package com.connect.appconnect.entities;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.connect.appconnect.validation.ExistsByUserName;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Entity
+@Table(name="users")
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ExistsByUserName 
+    @Column(unique = true)
+    @NotBlank
+    @Size(min = 4, max = 60)
+    private String username; 
+
+    @NotBlank //@JsonIgnore lo excluye del json paar post o get  
+    @JsonProperty(access =  JsonProperty.Access.WRITE_ONLY)//paar que la contraeña no se muestre en el sjon 
+    private String password;
+
+
+    @JsonIgnoreProperties({"users"})// para evitar el bucle en bidireccionl "{"users", "handler" , hibernateLazyinItializer}" por las dudas si falla algo en mabos lados
+    @ManyToMany//tabla intermedia
+    @JoinTable(
+        name = "users_roles",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name ="role_id"),
+        uniqueConstraints = {@UniqueConstraint( columnNames = {"user_id" , "role_id"})} // para la tabkla intermedia 
+    )
+    private List<Role> roles; //list por que el ususario puede tener mas roles apartir del requisito minimo de ser user o puede ser admin tambien      
+
+    private boolean enable;  //en enable se puede controlar el inicio de secion en false lo desabilita
+    @PrePersist
+    public void prePersist(){
+        enable = true;
+    }
+
+    @Transient//no es un cambi mapeado a la tabla es d ela clase y no de persistencia
+    @JsonProperty("admin")
+    private boolean admin;//como bandera y este campo no debe estar en la base de datos
+    
+    public User (){  //con constructor  "Un usuario nace con una lista de roles (aunque esté vacía)"
+        this.roles = new ArrayList<>(); 
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public List<Role> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<Role> roles) {
+        this.roles = roles;
+    }
+
+    
+
+    public boolean isAdmin() {// es is envez d eget por boolean
+        return admin;
+    }
+
+    public void setAdmin(boolean admin) {
+        this.admin = admin;
+    }
+
+    public boolean isEnable() {
+        return enable;
+    }
+
+    public void setEnable(boolean enable) {
+        this.enable = enable;
+    }
+
+    @Override //por si hay repetidos 
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((id == null) ? 0 : id.hashCode());
+        result = prime * result + ((username == null) ? 0 : username.hashCode());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        User other = (User) obj;
+        if (id == null) {
+            if (other.id != null)
+                return false;
+        } else if (!id.equals(other.id))
+            return false;
+        if (username == null) {
+            if (other.username != null)
+                return false;
+        } else if (!username.equals(other.username))
+            return false;
+        return true;
+    } 
+
+    
+    
+    
+}
