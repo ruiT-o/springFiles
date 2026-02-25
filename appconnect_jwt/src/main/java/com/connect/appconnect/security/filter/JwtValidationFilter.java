@@ -28,6 +28,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+//valida el token en cada peticion
 public class JwtValidationFilter extends BasicAuthenticationFilter{
 
     public JwtValidationFilter(AuthenticationManager authenticationManager) {
@@ -52,6 +53,9 @@ public class JwtValidationFilter extends BasicAuthenticationFilter{
              String username = claims.getSubject();
             ///String username02 = (String) claims.get("username"); //otra manera
             Object authoritiesClaims = claims.get("authorities"); 
+
+    
+
             //authorities puede no esatr igual 
             Collection<? extends GrantedAuthority> authorities =  Arrays.asList(new ObjectMapper()
             .addMixIn(SimpleGrantedAuthority.class, SimpleGrantedAuthorityJsonCreator.class)//mix

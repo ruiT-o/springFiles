@@ -31,7 +31,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import static com.connect.appconnect.security.TokenJwtConfig.*; 
 
 
-//para autenticar y generar el token 
+//para autenticar y generar el token cuando el user haec login
 
 public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilter{
 
@@ -44,6 +44,7 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     public JwtAuthenticationFilter(AuthenticationManager authenticationManager) {
         
         this.authenticationManager = authenticationManager; 
+        setFilterProcessesUrl("/api/login"); // ← agrega esta línea
     }
 
     @Override
@@ -86,7 +87,8 @@ public class JwtAuthenticationFilter extends UsernamePasswordAuthenticationFilte
                 //para los claims
        Collection<? extends GrantedAuthority> roles = authResult.getAuthorities();
 
-       Claims claims = Jwts.claims()  //aqui no va ni correo ni tarjetas 
+       Claims claims = Jwts.claims()  //aqui no va ni correo ni tarjetas
+
        .add("authorities", new ObjectMapper().writeValueAsString(roles))//serializando
        .add("username", username)
        .build();

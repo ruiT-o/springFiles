@@ -50,6 +50,8 @@ public class SpringSecurityConfig {
 
 // --- 1. RUTAS PÚBLICAS ---
         // El registro debe ser lo primero para que cualquier invitado pueda crear su cuenta
+            // --- 0. RUTAS PÚBLICAS (IMPORTANTE: VA PRIMERO) ---
+        .requestMatchers("/", "/index").permitAll()
         .requestMatchers(HttpMethod.POST, "/api/users/registrer/**").permitAll()
         
         // --- 2. RUTAS DE PRODUCTOS (SEGURIDAD ESPECÍFICA) ---
@@ -71,7 +73,9 @@ public class SpringSecurityConfig {
         
         // Listado de usuarios: Aquí lo dejamos público según tu código original, 
         // pero ten cuidado: esto permite que cualquiera vea la lista de tus usuarios.
+      
         .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
+     
 
 
         .anyRequest().authenticated())
@@ -90,13 +94,14 @@ public class SpringSecurityConfig {
     CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration(); 
     config.setAllowedOriginPatterns (Arrays.asList( "*"));
-    config.setAllowedMethods(Arrays.asList( "GET", "POST", "DELETE", "PUT") );
+    config.setAllowedOrigins(Arrays.asList("http://localhost:5173", "http://localhost:4200")); // O 5173 con esto no es necesario el crossOrigins
+    config.setAllowedMethods(Arrays.asList("GET", "POST", "DELETE", "PUT", "OPTIONS"));
     config.setAllowedHeaders(Arrays.asList( "Authorization", "Content-Type"));
     config.setAllowCredentials(true);
     
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration ("/ ** ", config);
-    return source;  
+    source.registerCorsConfiguration ("/**", config);
+    return source;   
     }
     
     @Bean
